@@ -30,9 +30,27 @@ def inicio():
 
     produtos = listar_produtos()
 
+    total_produtos = len(produtos)
+
+    total_unidades = sum(p[2] for p in produtos)
+
+    baixo_estoque = sum(
+        1 for p in produtos
+        if 0 < p[2] <= p[3]
+    )
+
+    indisponiveis = sum(
+        1 for p in produtos
+        if p[2] == 0
+    )
+
     return render_template(
         "index.html",
-        produtos=produtos
+        produtos=produtos,
+        total_produtos=total_produtos,
+        total_unidades=total_unidades,
+        baixo_estoque=baixo_estoque,
+        indisponiveis=indisponiveis
     )
 
 
