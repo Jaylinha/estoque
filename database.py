@@ -122,3 +122,30 @@ def registrar_movimento(produto_id, tipo, quantidade):
         if cursor is not None:
             cursor.close()
         con.close()
+
+def listar_movimentacoes():
+    con = conectar()
+    cursor = None
+
+    try:
+        cursor = con.cursor()
+
+        cursor.execute("""
+            SELECT
+                m.id,
+                p.nome,
+                m.tipo,
+                m.quantidade,
+                m.data_movimento
+            FROM movimentacoes m
+            INNER JOIN produtos p
+                ON m.produto_id = p.id
+            ORDER BY m.data_movimento DESC
+        """)
+
+        return cursor.fetchall()
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        con.close()

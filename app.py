@@ -4,7 +4,8 @@ from flask import Flask, request, redirect, render_template
 from database import (
     cadastrar_produto,
     listar_produtos,
-    registrar_movimento
+    registrar_movimento,
+    listar_movimentacoes
 )
 
 app = Flask(__name__)
@@ -79,6 +80,15 @@ def movimento():
     except (ValueError, TypeError):
         return redirect("/?erro=dados")
 
+@app.route("/movimentacoes")
+def historico_movimentacoes():
+
+    movimentacoes = listar_movimentacoes()
+
+    return render_template(
+        "movimentacoes.html",
+        movimentacoes=movimentacoes
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
