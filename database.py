@@ -123,14 +123,15 @@ def registrar_movimento(produto_id, tipo, quantidade):
             cursor.close()
         con.close()
 
-def listar_movimentacoes():
+
+def listar_movimentacoes(produto_id=None, tipo=None, data_inicio=None, data_fim=None):
     con = conectar()
     cursor = None
 
     try:
         cursor = con.cursor()
 
-        cursor.execute("""
+        sql = """
             SELECT
                 m.id,
                 p.nome,
@@ -140,8 +141,30 @@ def listar_movimentacoes():
             FROM movimentacoes m
             INNER JOIN produtos p
                 ON m.produto_id = p.id
-            ORDER BY m.data_movimento DESC
-        """)
+            WHERE 1=1
+        """
+
+        parametros = []
+
+        if produto_id:
+            sql += " AND m.produto_id = %s"
+            parametros.append(produto_id)
+
+        if tipo:
+            sql += " AND m.tipo = %s"
+            parametros.append(tipo)
+
+        if data_inicio:
+            sql += " AND m.data_movimento >= %s"
+            parametros.append(data_inicio)
+
+        if data_fim:
+            sql += " AND m.data_movimento < %s"
+            parametros.append(data_fim)
+
+        sql += " ORDER BY m.data_movimento DESC"
+
+        cursor.execute(sql, parametros)
 
         return cursor.fetchall()
 

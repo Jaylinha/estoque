@@ -80,15 +80,37 @@ def movimento():
     except (ValueError, TypeError):
         return redirect("/?erro=dados")
 
+
 @app.route("/movimentacoes")
 def historico_movimentacoes():
 
-    movimentacoes = listar_movimentacoes()
+    produto_id = request.args.get("produto_id", type=int)
+    tipo = request.args.get("tipo")
+    data_inicio = request.args.get("data_inicio")
+    data_fim = request.args.get("data_fim")
+
+    if tipo not in ("Entrada", "Saída"):
+        tipo = None
+
+    movimentacoes = listar_movimentacoes(
+        produto_id=produto_id,
+        tipo=tipo,
+        data_inicio=data_inicio,
+        data_fim=data_fim
+    )
+
+    produtos = listar_produtos()
 
     return render_template(
         "movimentacoes.html",
-        movimentacoes=movimentacoes
+        movimentacoes=movimentacoes,
+        produtos=produtos,
+        filtro_produto=produto_id,
+        filtro_tipo=tipo,
+        filtro_inicio=data_inicio,
+        filtro_fim=data_fim
     )
+
 
 if __name__ == "__main__":
     app.run(debug=True)
