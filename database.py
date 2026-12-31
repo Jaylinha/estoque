@@ -124,7 +124,14 @@ def registrar_movimento(produto_id, tipo, quantidade):
         con.close()
 
 
-def listar_movimentacoes(produto_id=None, tipo=None, data_inicio=None, data_fim=None):
+def listar_movimentacoes(
+    produto_id=None,
+    tipo=None,
+    data_inicio=None,
+    data_fim=None,
+    limite=10,
+    offset=0
+):
     con = conectar()
     cursor = None
 
@@ -162,11 +169,53 @@ def listar_movimentacoes(produto_id=None, tipo=None, data_inicio=None, data_fim=
             sql += " AND m.data_movimento < %s"
             parametros.append(data_fim)
 
-        sql += " ORDER BY m.data_movimento DESC"
+        sql += " ORDER BY m.data_movimento DESC LIMIT %s OFFSET %s"
+
+        parametros.extend([limite, offset])
 
         cursor.execute(sql, parametros)
 
         return cursor.fetchall()
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        con.close()
+
+def contar_movimentacoes(produto_id=None, tipo=None, data_inicio=None, data_fim=None):
+    con = conectar()
+    cursor = None
+
+    try:
+        cursor = con.cursor()
+
+        sql = """
+            SELECT COUNT(*)
+            FROM movimentacoes m
+            WHERE 1=1
+        """
+
+        parametros = []
+
+        if produto_id:
+            sql += " AND m.produto_id = %s"
+            parametros.append(produto_id)
+
+        if tipo:
+            sql += " AND m.tipo = %s"
+            parametros.append(tipo)
+
+        if data_inicio:
+            sql += " AND m.data_movimento >= %s"
+            parametros.append(data_inicio)
+
+        if data_fim:
+            sql += " AND m.data_movimento < DATE_ADD(%s, INTERVAL 1 DAY)"
+            parametros.append(data_fim)
+
+        cursor.execute(sql, parametros)
+
+        return cursor.fetchone()[0]
 
     finally:
         if cursor is not None:

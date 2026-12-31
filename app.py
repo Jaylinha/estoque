@@ -5,7 +5,8 @@ from database import (
     cadastrar_produto,
     listar_produtos,
     registrar_movimento,
-    listar_movimentacoes
+    listar_movimentacoes,
+    contar_movimentacoes
 )
 
 app = Flask(__name__)
@@ -83,6 +84,13 @@ def movimento():
 
 @app.route("/movimentacoes")
 def historico_movimentacoes():
+    pagina = request.args.get("pagina", 1, type=int)
+
+    if pagina < 1:
+        pagina = 1
+
+    limite = 10
+    offset = (pagina - 1) * limite
 
     produto_id = request.args.get("produto_id", type=int)
     tipo = request.args.get("tipo")
@@ -96,8 +104,18 @@ def historico_movimentacoes():
         produto_id=produto_id,
         tipo=tipo,
         data_inicio=data_inicio,
+        data_fim=data_fim,
+        limite=limite,
+        offset=offset
+    )
+    total_movimentacoes = contar_movimentacoes(
+        produto_id=produto_id,
+        tipo=tipo,
+        data_inicio=data_inicio,
         data_fim=data_fim
     )
+
+    total_paginas = (total_movimentacoes + limite - 1) // limite
 
     produtos = listar_produtos()
 
@@ -108,7 +126,10 @@ def historico_movimentacoes():
         filtro_produto=produto_id,
         filtro_tipo=tipo,
         filtro_inicio=data_inicio,
-        filtro_fim=data_fim
+        filtro_fim=data_fim,
+        pagina=pagina,
+        total_paginas=total_paginas,
+        total_movimentacoes=total_movimentacoes
     )
 
 

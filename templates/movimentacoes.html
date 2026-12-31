@@ -182,6 +182,66 @@
 
             </div>
 
+            <!-- PAGINAÇÃO -->
+{% if total_paginas > 0 %}
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+
+        <span class="text-muted">
+            Página {{ pagina }} de {{ total_paginas }}
+            — {{ total_movimentacoes }} movimentações
+        </span>
+
+        <nav>
+            <ul class="pagination mb-0">
+
+                <li class="page-item {% if pagina <= 1 %}disabled{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for('historico_movimentacoes',
+                           pagina=pagina-1,
+                           produto_id=filtro_produto,
+                           tipo=filtro_tipo,
+                           data_inicio=filtro_inicio,
+                           data_fim=filtro_fim) }}">
+                        Anterior
+                    </a>
+                </li>
+{% for numero in range(1, total_paginas + 1) %}
+
+    <li class="page-item {% if numero == pagina %}active{% endif %}">
+
+        <a class="page-link"
+           href="{{ url_for('historico_movimentacoes',
+               pagina=numero,
+               produto_id=filtro_produto,
+               tipo=filtro_tipo,
+               data_inicio=filtro_inicio,
+               data_fim=filtro_fim) }}">
+            {{ numero }}
+        </a>
+
+    </li>
+
+{% endfor %}
+                <li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for('historico_movimentacoes',
+                           pagina=pagina+1,
+                           produto_id=filtro_produto,
+                           tipo=filtro_tipo,
+                           data_inicio=filtro_inicio,
+                           data_fim=filtro_fim) }}">
+                        Próxima
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+    </div>
+
+{% endif %}
+
         </section>
 
         <footer class="footer">
