@@ -307,3 +307,57 @@ def obter_resumo_movimentacoes(data_inicio=None, data_fim=None):
         if cursor is not None:
             cursor.close()
         con.close()
+
+def obter_movimentacoes_por_periodo(data_inicio=None, data_fim=None):
+
+    con = conectar()
+    cursor = None
+
+    try:
+        cursor = con.cursor()
+
+        sql = """
+            SELECT
+                DATE(data_movimento) AS data,
+
+                COALESCE(
+                    SUM(CASE
+                        WHEN tipo = 'Entrada' THEN quantidade
+                        ELSE 0
+                    END), 0
+                ) AS entradas,
+
+                COALESCE(
+                    SUM(CASE
+                        WHEN tipo = 'Saída' THEN quantidade
+                        ELSE 0
+                    END), 0
+                ) AS saidas
+
+            FROM movimentacoes
+            WHERE 1=1
+        """
+
+        parametros = []
+
+        if data_inicio:
+            sql += " AND data_movimento >= %s"
+            parametros.append(data_inicio)
+
+        if data_fim:
+            sql += " AND data_movimento < DATE_ADD(%s, INTERVAL 1 DAY)"
+            parametros.append(data_fim)
+
+        sql += """
+            GROUP BY DATE(data_movimento)
+            ORDER BY data
+        """
+
+        cursor.execute(sql, parametros)
+
+        return cursor.fetchall()
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        con.close()

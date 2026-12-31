@@ -8,7 +8,8 @@ from database import (
     listar_movimentacoes,
     contar_movimentacoes,
     obter_resumo_estoque,
-    obter_resumo_movimentacoes
+    obter_resumo_movimentacoes,
+    obter_movimentacoes_por_periodo
 )
 
 app = Flask(__name__)
@@ -154,6 +155,11 @@ def relatorios():
         data_inicio=data_inicio,
         data_fim=data_fim
     )
+    # Dados para o gráfico de evolução
+    dados_grafico = obter_movimentacoes_por_periodo(
+        data_inicio=data_inicio,
+        data_fim=data_fim
+    )
 
     total_entradas = movimentacoes[0]
     total_saidas = movimentacoes[1]
@@ -169,7 +175,8 @@ def relatorios():
         total_saidas=total_saidas,
         saldo_movimentacoes=saldo_movimentacoes,
         filtro_inicio=data_inicio,
-        filtro_fim=data_fim
+        filtro_fim=data_fim,
+        dados_grafico = dados_grafico
     )
 
 if __name__ == "__main__":

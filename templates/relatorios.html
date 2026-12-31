@@ -172,9 +172,33 @@
             <span class="stat-description">Entradas menos saídas</span>
         </div>
     </div>
-
 </div>
 
+  <!-- GRÁFICOS DE MOVIMENTAÇÕES -->
+<div class="row g-4 mt-2">
+
+    <!-- GRÁFICO DE ENTRADAS E SAÍDAS -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Entradas x Saídas</h5>
+
+                <canvas id="graficoMovimentacoes"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRÁFICO DE EVOLUÇÃO -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Movimentações por período</h5>
+
+                <canvas id="graficoEvolucao"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
         </section>
 
         <footer class="footer">
@@ -186,6 +210,101 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<script>
+    // Dados recebidos do Flask
+const dadosGrafico = {{ dados_grafico | tojson }};
+
+// Separando datas, entradas e saídas
+const datas = dadosGrafico.map(item => item[0]);
+const entradasPeriodo = dadosGrafico.map(item => item[1]);
+const saidasPeriodo = dadosGrafico.map(item => item[2]);
+
+// Totais para o gráfico de barras
+const entradas = {{ total_entradas | tojson }};
+const saidas = {{ total_saidas | tojson }};
+
+    const ctx = document.getElementById('graficoMovimentacoes');
+
+    new Chart(ctx, {
+        type: 'bar',
+
+        data: {
+            labels: ['Entradas', 'Saídas'],
+
+            datasets: [{
+                label: 'Quantidade de unidades',
+                data: [entradas, saidas],
+                backgroundColor: [
+                    '#198754',
+                    '#dc3545'
+                ],
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    // Gráfico de evolução das movimentações
+const ctxEvolucao = document.getElementById('graficoEvolucao');
+
+new Chart(ctxEvolucao, {
+    type: 'line',
+
+    data: {
+        labels: datas,
+
+        datasets: [
+            {
+                label: 'Entradas',
+                data: entradasPeriodo,
+                borderColor: '#198754',
+                backgroundColor: '#198754',
+                tension: 0.3
+            },
+            {
+                label: 'Saídas',
+                data: saidasPeriodo,
+                borderColor: '#dc3545',
+                backgroundColor: '#dc3545',
+                tension: 0.3
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
 </body>
 </html>
