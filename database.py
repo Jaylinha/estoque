@@ -1,15 +1,16 @@
-
 import mysql.connector
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
 
 def conectar():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="ulisses22",
-        database="estoque"
+        host=os.getenv("DB_HOST"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        database=os.getenv("DB_NAME")
     )
-
 
 def cadastrar_produto(nome, saldo, minimo):
     con = conectar()
