@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meu Estoque</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>Meu estoque</h1>
+
+        {% if request.args.get('sucesso') == 'cadastro' %}
+            <p class="mensagem sucesso">Produto cadastrado com sucesso!</p>
+        {% elif request.args.get('sucesso') == 'movimento' %}
+            <p class="mensagem sucesso">Movimentação registrada com sucesso!</p>
+        {% endif %}
+
+        {% if request.args.get('erro') == 'saldo' %}
+            <p class="mensagem erro">Saldo insuficiente para essa saída.</p>
+        {% elif request.args.get('erro') == 'dados' %}
+            <p class="mensagem erro">Verifique os dados informados.</p>
+        {% endif %}
+
+        <section>
+            <h2>Cadastrar produto</h2>
+
+            <form method="post">
+                <input name="nome" maxlength="150"
+                       placeholder="Nome do produto" required>
+
+                <input name="saldo" type="number" min="0"
+                       placeholder="Saldo inicial" required>
+
+                <input name="minimo" type="number" min="0"
+                       placeholder="Estoque mínimo" required>
+
+                <button type="submit">Cadastrar produto</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Registrar movimentação</h2>
+
+            <form method="post" action="/movimento">
+
+                <select name="id" required>
+                    {% for id, nome, saldo, minimo in produtos %}
+                        <option value="{{ id }}">{{ nome }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="tipo" required>
+                    <option value="Entrada">Entrada</option>
+                    <option value="Saída">Saída</option>
+                </select>
+
+                <input name="quantidade" type="number"
+                       min="1" placeholder="Quantidade" required>
+
+                <button type="submit">Registrar movimentação</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Produtos cadastrados</h2>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Saldo</th>
+                            <th>Mínimo</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for id, nome, saldo, minimo in produtos %}
+                        <tr>
+                            <td>{{ nome }}</td>
+                            <td>{{ saldo }}</td>
+                            <td>{{ minimo }}</td>
+                            <td>
+                                {% if saldo == 0 %}
+                                    <span class="status indisponivel">Indisponível</span>
+                                {% elif saldo <= minimo %}
+                                    <span class="status repor">Repor</span>
+                                {% else %}
+                                    <span class="status disponivel">Disponível</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">Nenhum produto cadastrado.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

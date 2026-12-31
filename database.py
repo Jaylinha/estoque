@@ -1,8 +1,10 @@
+
 import mysql.connector
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
+
 
 def conectar():
     return mysql.connector.connect(
@@ -12,8 +14,21 @@ def conectar():
         database=os.getenv("DB_NAME")
     )
 
+
 def cadastrar_produto(nome, saldo, minimo):
+    nome = nome.strip()
+
+    if not nome:
+        raise ValueError("O nome do produto é obrigatório.")
+
+    if len(nome) > 150:
+        raise ValueError("O nome deve ter no máximo 150 caracteres.")
+
+    if saldo < 0 or minimo < 0:
+        raise ValueError("Saldo e mínimo não podem ser negativos.")
+
     con = conectar()
+    cursor = None
 
     try:
         cursor = con.cursor()
@@ -26,28 +41,50 @@ def cadastrar_produto(nome, saldo, minimo):
         cursor.execute(sql, (nome, saldo, minimo))
         con.commit()
 
+    except Exception:
+        con.rollback()
+        raise
+
     finally:
-        cursor.close()
+        if cursor is not None:
+            cursor.close()
         con.close()
 
 
 def listar_produtos():
     con = conectar()
+    cursor = None
 
     try:
         cursor = con.cursor()
 
-        cursor.execute("SELECT * FROM produtos")
+        cursor.execute("""
+            SELECT id, nome, saldo, minimo
+            FROM produtos
+            ORDER BY nome
+        """)
 
         return cursor.fetchall()
 
     finally:
-        cursor.close()
+        if cursor is not None:
+            cursor.close()
         con.close()
 
 
 def registrar_movimento(produto_id, tipo, quantidade):
+
+    if produto_id <= 0:
+        raise ValueError("Produto inválido.")
+
+    if tipo not in ("Entrada", "Saída"):
+        raise ValueError("Tipo de movimentação inválido.")
+
+    if quantidade <= 0:
+        raise ValueError("A quantidade deve ser maior que zero.")
+
     con = conectar()
+    cursor = None
 
     try:
         cursor = con.cursor()
@@ -82,5 +119,6 @@ def registrar_movimento(produto_id, tipo, quantidade):
         raise
 
     finally:
-        cursor.close()
+        if cursor is not None:
+            cursor.close()
         con.close()
