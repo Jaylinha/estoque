@@ -6,7 +6,9 @@ from database import (
     listar_produtos,
     registrar_movimento,
     listar_movimentacoes,
-    contar_movimentacoes
+    contar_movimentacoes,
+    obter_resumo_estoque,
+    obter_resumo_movimentacoes
 )
 
 app = Flask(__name__)
@@ -132,6 +134,43 @@ def historico_movimentacoes():
         total_movimentacoes=total_movimentacoes
     )
 
+@app.route("/relatorios")
+def relatorios():
+
+    # Resumo do estoque
+    resumo = obter_resumo_estoque()
+
+    total_produtos = resumo[0]
+    total_unidades = resumo[1]
+    baixo_estoque = resumo[2] or 0
+    indisponiveis = resumo[3] or 0
+
+    # Filtros de período
+    data_inicio = request.args.get("data_inicio")
+    data_fim = request.args.get("data_fim")
+
+    # Resumo das movimentações
+    movimentacoes = obter_resumo_movimentacoes(
+        data_inicio=data_inicio,
+        data_fim=data_fim
+    )
+
+    total_entradas = movimentacoes[0]
+    total_saidas = movimentacoes[1]
+    saldo_movimentacoes = total_entradas - total_saidas
+
+    return render_template(
+        "relatorios.html",
+        total_produtos=total_produtos,
+        total_unidades=total_unidades,
+        baixo_estoque=baixo_estoque,
+        indisponiveis=indisponiveis,
+        total_entradas=total_entradas,
+        total_saidas=total_saidas,
+        saldo_movimentacoes=saldo_movimentacoes,
+        filtro_inicio=data_inicio,
+        filtro_fim=data_fim
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

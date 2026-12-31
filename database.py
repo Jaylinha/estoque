@@ -221,3 +221,89 @@ def contar_movimentacoes(produto_id=None, tipo=None, data_inicio=None, data_fim=
         if cursor is not None:
             cursor.close()
         con.close()
+
+def obter_resumo_estoque():
+
+    con = conectar()
+    cursor = None
+
+    try:
+        cursor = con.cursor()
+
+        sql = """
+            SELECT
+                COUNT(*),
+                COALESCE(SUM(saldo), 0),
+
+                SUM(
+                    CASE
+                        WHEN saldo > 0 AND saldo <= minimo
+                        THEN 1 ELSE 0
+                    END
+                ),
+
+                SUM(
+                    CASE
+                        WHEN saldo = 0
+                        THEN 1 ELSE 0
+                    END
+                )
+
+            FROM produtos
+        """
+
+        cursor.execute(sql)
+
+        return cursor.fetchone()
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        con.close()
+
+def obter_resumo_movimentacoes(data_inicio=None, data_fim=None):
+
+    con = conectar()
+    cursor = None
+
+    try:
+        cursor = con.cursor()
+
+        sql = """
+            SELECT
+                COALESCE(
+                    SUM(CASE
+                        WHEN tipo = 'Entrada' THEN quantidade
+                        ELSE 0
+                    END), 0
+                ),
+
+                COALESCE(
+                    SUM(CASE
+                        WHEN tipo = 'Saída' THEN quantidade
+                        ELSE 0
+                    END), 0
+                )
+
+            FROM movimentacoes
+            WHERE 1=1
+        """
+
+        parametros = []
+
+        if data_inicio:
+            sql += " AND data_movimento >= %s"
+            parametros.append(data_inicio)
+
+        if data_fim:
+            sql += " AND data_movimento < DATE_ADD(%s, INTERVAL 1 DAY)"
+            parametros.append(data_fim)
+
+        cursor.execute(sql, parametros)
+
+        return cursor.fetchone()
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        con.close()
